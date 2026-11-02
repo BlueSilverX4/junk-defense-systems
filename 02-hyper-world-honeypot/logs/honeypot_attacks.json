@@ -1,0 +1,4 @@
+{"timestamp": "2026-11-01 08:36:13", "source_ip": "127.0.0.1", "source_port": 48492, "payload_captured": "root:GridmanKaijuPassword123!", "threat_level": "KAIJU_INTRUSION_DETECTED"}
+{"timestamp": "2026-11-01 08:36:28", "source_ip": "127.0.0.1", "source_port": 47348, "payload_captured": "root:GridmanKaijuPassword123!", "threat_level": "KAIJU_INTRUSION_DETECTED"}
+{"timestamp": "2026-11-01 08:36:32", "source_ip": "127.0.0.1", "source_port": 47354, "payload_captured": "root:GridmanKaijuPassword123!", "threat_level": "KAIJU_INTRUSION_DETECTED"}
+{"timestamp": "2026-11-01 08:36:35", "source_ip": "127.0.0.1", "source_port": 35402, "payload_captured": "root:GridmanKaijuPassword123!", "threat_level": "KAIJU_INTRUSION_DETECTED"}

@@ -1,0 +1,6 @@
+{"timestamp": "2026-11-02 06:26:09", "source_ip": "127.0.0.1", "endpoint": "/", "kaiju_threat": "Cross_Site_Scripting", "payload": "{'search': \"<script>alert('kaiju')</script>\"}{}", "status": "BLOCKED_AND_DEFEATED"}
+{"timestamp": "2026-11-02 06:26:09", "source_ip": "127.0.0.1", "endpoint": "/", "kaiju_threat": "Directory_Traversal", "payload": "{'file': '../../etc/passwd'}{}", "status": "BLOCKED_AND_DEFEATED"}
+{"timestamp": "2026-11-02 06:27:05", "source_ip": "127.0.0.1", "endpoint": "/", "kaiju_threat": "Cross_Site_Scripting", "payload": "{'search': \"<script>alert('kaiju')</script>\"}{}", "status": "BLOCKED_AND_DEFEATED"}
+{"timestamp": "2026-11-02 06:27:05", "source_ip": "127.0.0.1", "endpoint": "/", "kaiju_threat": "Directory_Traversal", "payload": "{'file': '../../etc/passwd'}{}", "status": "BLOCKED_AND_DEFEATED"}
+{"timestamp": "2026-11-02 06:55:38", "source_ip": "127.0.0.1", "endpoint": "/", "kaiju_threat": "Cross_Site_Scripting", "payload": "{'search': \"<script>alert('kaiju')</script>\"}{}", "status": "BLOCKED_AND_DEFEATED"}
+{"timestamp": "2026-11-02 06:55:38", "source_ip": "127.0.0.1", "endpoint": "/", "kaiju_threat": "Directory_Traversal", "payload": "{'file': '../../etc/passwd'}{}", "status": "BLOCKED_AND_DEFEATED"}
