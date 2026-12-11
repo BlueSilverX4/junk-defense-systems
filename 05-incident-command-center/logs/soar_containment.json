@@ -1,0 +1,2 @@
+{"timestamp": "2026-12-06 16:59:56", "playbook": "GRIDMAN_PERIMETER_ISOLATION", "target_ip": "127.0.0.1", "offense_count": 10, "action": "SIMULATED_DROP (Safelisted Localhost Protected)", "command": "sudo iptables -A INPUT -s 127.0.0.1 -j DROP"}
+{"timestamp": "2026-12-06 16:59:56", "playbook": "GRIDMAN_PERIMETER_ISOLATION", "target_ip": "198.51.100.42", "offense_count": 2, "action": "DRY_RUN_BLOCK (Firewall Rule Staged)", "command": "sudo iptables -A INPUT -s 198.51.100.42 -j DROP"}

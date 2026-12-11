@@ -1,295 +1,77 @@
-# 🛡️ Junk Defense Systems
-### Modular Defensive Security Operations & Threat Monitoring Suite
+# Junk Defense Systems
 
-> **Theme:** SSSS.GRIDMAN / Gridman Universe  
-> **Author:** BlueSilverX4  
-> **Environment:** Bare-Metal Defensive SOC Lab (Kali Linux)  
-> **Framework:** NIST Cybersecurity Framework (CSF) 2.0
-
-[![NIST CSF](https://img.shields.io/badge/NIST%20CSF-v2.0-blue.svg)](#nist-csf-alignment)
-[![Architecture](https://img.shields.io/badge/Security-Blue%20Team%20%2F%20SOC-green.svg)](#architecture-overview)
-[![Python](https://img.shields.io/badge/Python-3.11%2B-brightgreen.svg)](#technology-stack)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+A modular Blue Team Security Operations Center (SOC) suite built on Kali Linux, inspired by *SSSS.GRIDMAN*. It combines host integrity monitoring, honeypot deception, JWT/RBAC identity enforcement, inline web attack filtering, automated SOAR containment, MITRE ATT&CK enrichment, lightweight Docker orchestration, and Grafana Alloy/Loki telemetry streaming.
 
 ---
 
-## 🌌 Overview
+## Architecture Overview
 
-**Junk Defense Systems** is a modular defensive Security Operations Center (SOC) suite inspired by the digital-world defense mechanisms of *SSSS.GRIDMAN*.
-
-Developed within a bare-metal defensive lab environment, the project demonstrates a layered security architecture designed to monitor, detect, restrict, and report suspicious activity across multiple defensive components.
-
-The system integrates five standalone security modules covering:
-
-- **File Integrity Monitoring (FIM):** Cryptographic baseline verification and unauthorized file-change detection.
-- **Network Deception:** Low-interaction honeypot infrastructure for capturing suspicious connection attempts.
-- **Identity & Access Management (IAM):** Role-Based Access Control (RBAC) and JWT session authentication.
-- **Web Application Security:** HTTP inspection and malicious payload detection through a lightweight WAF.
-- **Security Operations & Incident Reporting:** Centralized telemetry aggregation and incident reporting.
-
-The objective is to demonstrate how independent defensive components can operate as a unified security monitoring and incident visibility platform.
+| Module | Directory | Role & Capabilities | Primary Output |
+| :--- | :--- | :--- | :--- |
+| **Reality Integrity Monitor** | `01-reality-integrity-monitor/` | Baseline SHA-256 file integrity monitoring (FIM) over `target_realm/` (`config.txt`, `rogue_kaiju.sh`) to catch file creation, modification, and deletion. | `logs/integrity_events.log` |
+| **Hyper World Honeypot** | `02-hyper-world-honeypot/` | TCP socket decoy (`hyper_honeypot.py`) with attack simulation (`simulate_attack.py`) to capture unauthorized connection and brute-force attempts. | `logs/honeypot_attacks.json` |
+| **Hyper Agent IAM** | `03-hyper-agent-iam/` | Role-Based Access Control (RBAC) and JWT token issuance/verification (`hyper_iam.py`) to log allowed, denied, and tampered access attempts. | `logs/iam_access.log` |
+| **Anti-Kaiju WAF** | `04-anti-kaiju-waf/` | Inline web filter (`anti_kaiju_waf.py`) detecting and blocking SQL injection, cross-site scripting (XSS), and directory traversal attempts. | `logs/waf_blocked_attacks.json` |
+| **Incident Command Center** | `05-incident-command-center/` | Aggregates multi-module telemetry, enriches events with MITRE ATT&CK tactics/techniques, runs automated SOAR containment (`soar_responder.py`), and generates reports. | `logs/soc_incident_report.json`, `logs/mitre_events.jsonl`, `logs/soar_containment.json` |
 
 ---
 
-## 🏗️ Architecture Overview
+## v2 Capabilities
 
-The repository is organized into five independent defensive modules, each representing a specific security control or SOC operational function.
+* **Automated SOAR Response (`soar_responder.py`)**: Evaluates attacker source IPs across Honeypot and WAF logs against a configurable block threshold, protects safelisted loopback addresses (`127.0.0.1`, `::1`, `localhost`), and stages or enforces `iptables` `DROP` rules (`DRY_RUN` supported for safe testing).
+* **MITRE ATT&CK Enrichment (`incident_command_center.py`)**: Maps ingested security events to standardized MITRE ATT&CK tactics and techniques (such as `T1565.001`, `T1110`, `T1059.007`, `T1083`, `T1190`, `T1550`, and `M1031`) and writes a single-line NDJSON stream (`mitre_events.jsonl`) alongside `soc_incident_report.json`.
+* **Lightweight Docker & Compose (`Dockerfile`, `docker-compose.yml`, `requirements.txt`)**: Containerizes `anti-kaiju-waf`, `hyper-agent-iam`, and `incident-command-center` on a slim Python base with memory and CPU limits while mounting host `logs/` directories for persistent telemetry.
+* **Grafana Alloy & Loki Observability**: Streams module logs and `mitre_events.jsonl` via Grafana Alloy into Loki for querying in Grafana Explore and building SOC dashboards.
+
+---
+
+## Repository Structure
 
 ```text
 junk-defense-systems/
-│
 ├── 01-reality-integrity-monitor/
-│   └── File Integrity Monitoring & Forensic Hashing
-│
+│   ├── configs/baseline.json
+│   ├── logs/integrity_events.log
+│   ├── screenshots/
+│   ├── src/integrity_monitor.py
+│   └── target_realm/
 ├── 02-hyper-world-honeypot/
-│   └── Low-Interaction SSH & Network Deception
-│
+│   ├── logs/honeypot_attacks.json
+│   ├── screenshots/
+│   └── src/{hyper_honeypot.py,simulate_attack.py}
 ├── 03-hyper-agent-iam/
-│   └── Zero-Trust IAM, RBAC & JWT Authentication
-│
+│   ├── logs/iam_access.log
+│   ├── screenshots/
+│   └── src/hyper_iam.py
 ├── 04-anti-kaiju-waf/
-│   └── Web Application Firewall & Payload Inspection
-│
-└── 05-incident-command-center/
-    └── SOC Telemetry Aggregation & Incident Reporting
-```
-
----
-
-## 🔍 Module Breakdown
-
-### 1. 🌌 Gridman Reality Integrity Monitor
-**Directory:** `01-reality-integrity-monitor`
-
-**Concept:** Inspired by reality alterations within the Computer World, this component monitors system integrity and identifies unauthorized changes to protected files.
-
-**Core Functionality:**
-- Calculates cryptographic SHA-256 hashes to establish file integrity baselines.
-- Detects unauthorized file modifications, creations, and deletions.
-- Compares current file states against established baselines.
-- Generates structured detection alerts.
-
-**Telemetry Output:**
-- `integrity_events.log`
-
-**Security Focus:** File Integrity Monitoring (FIM), host-based detection, and forensic verification.
-
----
-
-### 2. 🍯 Hyper World Honeypot
-**Directory:** `02-hyper-world-honeypot`
-
-**Concept:** A defensive deception mechanism designed to simulate vulnerable infrastructure and attract suspicious network activity away from legitimate assets.
-
-**Core Functionality:**
-- Operates a low-interaction TCP socket listener on port `2222`.
-- Presents simulated OpenSSH service banners.
-- Captures unauthorized connection attempts and suspicious payloads.
-- Records potential brute-force activity and network reconnaissance.
-- Generates structured JSON threat telemetry.
-
-**Telemetry Output:**
-- `honeypot_attacks.json`
-
-**Security Focus:** Network deception, reconnaissance detection, and threat intelligence collection.
-
----
-
-### 3. 🔑 Hyper Agent IAM & Access Manager
-**Directory:** `03-hyper-agent-iam`
-
-**Concept:** Implements an identity-based access control layer that restricts privileged defensive operations to authenticated users.
-
-**Core Functionality:**
-- Implements Role-Based Access Control (RBAC).
-- Uses JSON Web Tokens (JWT) with HS256 signing.
-- Validates token signatures and expiration timestamps.
-- Detects unauthorized authentication attempts.
-- Identifies invalid or tampered session tokens.
-
-**Telemetry Output:**
-- `iam_access.log`
-
-**Security Focus:** Identity management, authentication, authorization, and session security.
-
----
-
-### 4. 🧱 Anti-Kaiju Web Application Firewall
-**Directory:** `04-anti-kaiju-waf`
-
-**Concept:** A lightweight HTTP inspection perimeter designed to identify and reject common web application attack payloads.
-
-**Core Functionality:**
-- Inspects incoming HTTP requests.
-- Uses regular-expression signature matching to identify suspicious payloads.
-- Detects common attack patterns, including:
-  - SQL Injection (SQLi)
-  - Cross-Site Scripting (XSS)
-  - Directory Traversal
-- Returns HTTP `403 Forbidden` responses for blocked requests.
-- Records detected and blocked payloads in structured JSON telemetry.
-
-**Telemetry Output:**
-- `waf_blocked_attacks.json`
-
-**Security Focus:** Application-layer defense, HTTP inspection, and malicious payload detection.
-
----
-
-### 5. 🚨 Incident Response Command Center
-**Directory:** `05-incident-command-center`
-
-**Concept:** The centralized SOC reporting component responsible for consolidating telemetry generated by the four underlying defensive modules.
-
-**Core Functionality:**
-- Ingests security events from the FIM, Honeypot, IAM, and WAF components.
-- Parses and normalizes multi-source security telemetry.
-- Builds an aggregated incident execution timeline.
-- Tracks event classifications, severity indicators, and incident counts.
-- Produces a consolidated SOC incident report.
-
-**Telemetry Output:**
-- `soc_incident_report.json`
-
-**Security Focus:** Centralized logging, incident visibility, event correlation, and SOC reporting.
-
----
-
-## 📋 NIST CSF 2.0 Alignment
-
-The project maps its defensive modules to the NIST Cybersecurity Framework (CSF) 2.0 functions.
-
-| NIST Function | Module | Security Implementation |
-|---|---|---|
-| IDENTIFY | Hyper Agent IAM | Identity management and access control |
-| PROTECT | Hyper Agent IAM | RBAC, JWT, and HS256 authentication |
-| PROTECT | Anti-Kaiju WAF | HTTP inspection and payload filtering |
-| DETECT | Reality Integrity Monitor | SHA-256 baselines and FIM |
-| DETECT | Hyper World Honeypot | Network probing and threat capture |
-| RESPOND | Incident Command Center | Security event aggregation and incident reporting |
-| RECOVER | Incident Command Center | Consolidated incident records supporting investigation and recovery workflows |
-
----
-
-## ⚙️ Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python 3.11+ | Defensive module development |
-| Kali Linux / Kali Purple | Bare-metal security lab |
-| SHA-256 | Cryptographic file integrity verification |
-| PyJWT | JWT authentication and token validation |
-| Flask | Web application and HTTP inspection |
-| TCP Sockets | Honeypot network listener |
-| JSON | Structured security telemetry |
-| Regular Expressions | Attack signature inspection |
-
----
-
-## 🚀 Lab Setup & Verification
-
-### Quick Start
-
-Clone the repository:
-
-```bash
-git clone https://github.com/BlueSilverX4/junk-defense-systems.git
-
-cd junk-defense-systems
-```
-
-### 1. Initialize the Hyper Agent IAM Environment
-
-```bash
-cd 03-hyper-agent-iam
-
-python3 -m venv venv
-
-source venv/bin/activate
-
-pip install pyjwt
-
-deactivate
-
-cd ..
-```
-
-### 2. Initialize the Anti-Kaiju WAF Environment
-
-```bash
-cd 04-anti-kaiju-waf
-
-python3 -m venv venv
-
-source venv/bin/activate
-
-pip install flask
-
-deactivate
-
-cd ..
-```
-
-### 3. Execute the Incident Command Center
-
-```bash
-cd 05-incident-command-center
-
+│   ├── logs/waf_blocked_attacks.json
+│   └── src/anti_kaiju_waf.py
+├── 05-incident-command-center/
+│   ├── logs/{soc_incident_report.json,mitre_events.jsonl,soar_containment.json}
+│   └── src/{incident_command_center.py,soar_responder.py}
+├── observability/
+├── screenshots/
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+└── README.md
+Running the Suite
+1. Run SOAR Containment & MITRE Aggregation Locally
+Bash
+cd ~/junk-defense-systems/05-incident-command-center
+python3 src/soar_responder.py
 python3 src/incident_command_center.py
-```
+2. Run with Docker Compose
+Bash
+cd ~/junk-defense-systems
+docker compose up --build -d
+docker compose ps
+docker compose logs incident-command-center
+docker compose down
+3. Stream to Loki with Grafana Alloy
+Configure Grafana Alloy to scrape the module log files and 05-incident-command-center/logs/mitre_events.jsonl with job="junk-defense-systems", then query in Grafana Explore using LogQL:
 
-**Note:** The Incident Command Center expects telemetry generated by the underlying modules. Run the appropriate module components first if their event logs have not yet been populated.
-
----
-
-## 📊 Key Achievements & Telemetry Validation
-
-During initial defensive testing, the Incident Response Command Center successfully parsed and aggregated **930+ multi-vector security events** across the active lab components.
-
-### Sample Security Event Timeline
-
-```text
-=====================================================================
-TIMESTAMP            | MODULE          | STATUS / THREAT LEVEL
-=====================================================================
-2026-11-01 07:55:07  | Reality_Monitor | MODIFICATION
-2026-11-01 08:36:13  | Honeypot        | KAIJU_INTRUSION_DETECTED
-2026-11-01 16:43:07  | IAM_Access      | Success (JWT Issued)
-2026-11-01 16:43:08  | IAM_Access      | Denied (Unauthorized User)
-2026-11-02 06:26:09  | WAF_Perimeter   | BLOCKED_AND_DEFEATED (SQLi / XSS)
-=====================================================================
-```
-
-### Demonstrated Defensive Capabilities
-
-- **Host Monitoring:** Detection of unauthorized file modifications.
-- **Network Monitoring:** Capture of suspicious connection attempts.
-- **Identity Security:** Authentication success and unauthorized access denial.
-- **Application Security:** Detection and blocking of malicious HTTP payloads.
-- **SOC Visibility:** Aggregation of 930+ security events into centralized incident reporting.
-
----
-
-## 🎯 Project Objectives
-
-Junk Defense Systems demonstrates practical defensive security engineering through modular development and independent security controls.
-
-The project emphasizes:
-
-1. Defense-in-depth architecture.
-2. Host-based and network-based threat detection.
-3. Identity-centric access management.
-4. Application-layer attack prevention.
-5. Centralized security telemetry and incident visibility.
-6. NIST CSF 2.0-aligned defensive operations.
-
----
-
-## 📜 License & Author
-
-**Author:** BlueSilverX4  
-**License:** MIT License
-
-Developed as part of an independent defensive cybersecurity research and SOC engineering portfolio.
-
-**Protect the Grid. Monitor the System. Defend Reality.** 🛡️
+Code snippet
+sum by (mitre_technique) (count_over_time({job="junk-defense-systems", filename=~".*mitre_events.jsonl"} | json | mitre_technique != "" [$__range]))
+Verification & Screenshots
+Module and lab verification captures are stored under each module's screenshots/ directory (01_folder_structure.png, 02_integrity_monitor.png, 03_hyper_honeypot.png, 04_hypter_agent_iam_token.png) and the root screenshots/ directory.

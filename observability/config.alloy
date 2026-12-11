@@ -1,0 +1,29 @@
+local.file_match "jds_logs" {
+  path_targets = [
+    {"__path__" = "/logs/01-reality-integrity-monitor/logs/*.log", "module" = "Reality_Monitor"},
+    {"__path__" = "/logs/02-hyper-world-honeypot/logs/*.json",     "module" = "Honeypot"},
+    {"__path__" = "/logs/03-hyper-agent-iam/logs/*.log",           "module" = "IAM_Access"},
+    {"__path__" = "/logs/04-anti-kaiju-waf/logs/*.json",           "module" = "WAF_Perimeter"},
+    {"__path__" = "/logs/05-incident-command-center/logs/*.json",  "module" = "Incident_Command"},
+  ]
+}
+
+loki.source.file "jds_scraper" {
+  targets    = local.file_match.jds_logs.targets
+  forward_to = [loki.process.jds_labels.receiver]
+}
+
+loki.process "jds_labels" {
+  stage.static_labels {
+    values = {
+      job = "junk-defense-systems",
+    }
+  }
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+loki.write "local_loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

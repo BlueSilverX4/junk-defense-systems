@@ -4,3 +4,5 @@
 {"timestamp": "2026-11-02 06:27:05", "source_ip": "127.0.0.1", "endpoint": "/", "kaiju_threat": "Directory_Traversal", "payload": "{'file': '../../etc/passwd'}{}", "status": "BLOCKED_AND_DEFEATED"}
 {"timestamp": "2026-11-02 06:55:38", "source_ip": "127.0.0.1", "endpoint": "/", "kaiju_threat": "Cross_Site_Scripting", "payload": "{'search': \"<script>alert('kaiju')</script>\"}{}", "status": "BLOCKED_AND_DEFEATED"}
 {"timestamp": "2026-11-02 06:55:38", "source_ip": "127.0.0.1", "endpoint": "/", "kaiju_threat": "Directory_Traversal", "payload": "{'file': '../../etc/passwd'}{}", "status": "BLOCKED_AND_DEFEATED"}
+{"timestamp": "2026-12-05 19:25:00", "source_ip": "198.51.100.42", "kaiju_threat": "SQL_Injection", "status": "BLOCKED_AND_DEFEATED"}
+{"timestamp": "2026-12-05 19:25:05", "source_ip": "198.51.100.42", "kaiju_threat": "SQL_Injection", "status": "BLOCKED_AND_DEFEATED"}
